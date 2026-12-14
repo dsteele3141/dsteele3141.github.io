@@ -1,0 +1,58 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * *"   # nightly: refresh Zotero list and OpenAlex metrics
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  issues: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      scholar_stale: ${{ steps.build.outputs.scholar_stale }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: build
+        run: python build.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  scholar-reminder:
+    needs: build
+    if: needs.build.outputs.scholar_stale == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          t="Update Google Scholar h-index"
+          if [ -z "$(gh issue list -R "$REPO" --state open --search "$t in:title" --json number -q '.[].number')" ]; then
+            gh issue create -R "$REPO" --title "$t" --body "The Google Scholar h-index in data/site.json was checked more than 6 months ago. Look it up on Google Scholar, then edit \`scholar.h_index\` and \`scholar.checked_on\`."
+          fi

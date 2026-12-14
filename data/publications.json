@@ -1,0 +1,87 @@
+{
+  "_note": "Journal articles come from Zotero 'My Publications' (user 5652047), fetched at every build. Edit this file to: exclude Zotero items, force topics for an item, change topic keyword rules, or edit the hand-kept lists (reports, CPD, book chapters).",
+  "exclude_keys": {
+    "SV2LRBVW": "wrong Steele",
+    "Z2DGZBI5": "wrong Steele",
+    "BPZYHUXK": "duplicate",
+    "LYKYCGMC": "duplicate",
+    "SN7TSW9Q": "duplicate"
+  },
+  "_topics_note": "Each article gets every topic whose regex matches its title + journal (case-insensitive). 'overrides' replaces the topics for one Zotero key. Articles with no match go under 'other'.",
+  "topics": [
+    {
+      "id": "sepi",
+      "label": "Severe illness, mortality & services",
+      "re": "mortality|trajector|physical illness|general adult psychiatry|borderline personality|suicid|electroconvulsive|lithium|antipsychotic|BJPsych Bulletin"
+    },
+    {
+      "id": "mood",
+      "label": "Depression, reward & learning",
+      "re": "depress|mood|bipolar|affective|anhedon|reward|prediction error|valuation|social (rejection|exclusion|inclusion|comparison)|emotional|negative affect|fearful faces|anxiety"
+    },
+    {
+      "id": "psychosis",
+      "label": "Schizophrenia & psychosis",
+      "re": "schizophreni|psychosis|psychotic|hallucination"
+    },
+    {
+      "id": "ml",
+      "label": "Machine learning, imaging data & prediction",
+      "re": "machine learning|classif|predict|dementia|radiomic|artificial intelligence|deep learning|dataset|archive|clustering|end-to-end workflow|tumou?r identification|statistical parametric mapping"
+    },
+    {
+      "id": "neuromod",
+      "label": "Neurosurgery, neuromodulation & ECT",
+      "re": "neurosurg|capsulotomy|cingulotomy|ultrasound|stimulation|electroconvulsive|thalamotomy|pallidal|neuromodulation|mid-cingulate"
+    },
+    {
+      "id": "addiction",
+      "label": "Addiction",
+      "re": "opioid|opiate|heroin|methadone|alcohol|binge|tobacco|smoking|cannabis|addiction|abstinence"
+    },
+    {
+      "id": "decision",
+      "label": "Decision-making & computational modelling",
+      "re": "decision|computational|reinforcement|explore|dopamine|basal ganglia|parkinson|dystonia|apathy|pavlovian|instrumental|neurodynamics|uncertainty|economics game|complexity analysis|trait anxiety|task-set|loss aversion|neuroeconomic|temporal difference|associative learning|response learning"
+    },
+    {
+      "id": "pain",
+      "label": "Pain & childhood adversity",
+      "re": "pain|childhood|adverse|maltreatment|trauma|early life"
+    },
+    {
+      "id": "oncology",
+      "label": "Oncology",
+      "re": "glioblastoma|glioma|tumou?r|cancer|carcinoma|oncocytoma|photodynamic|radiogenomic"
+    },
+    {
+      "id": "population",
+      "label": "Population neuroscience & brain ageing",
+      "re": "generation scotland|STRADL|methylation|methylome|epigen|aging|ageing|proteome|plasma proteins|small vessel|perivascular|gene expression|biobank|inflammation|glucocorticoid|neurodegeneration|white matter"
+    },
+    {
+      "id": "physics",
+      "label": "Physics & medical physics",
+      "re": "electron energy|bremsstrahlung|x-ray spectra|volumetric pump"
+    }
+  ],
+  "other_label": "Other",
+  "overrides": {
+    "8JJQ8YMU": [
+      "other"
+    ]
+  },
+  "reports": [
+    "Steele, J.D., Hayward, D., MacIntyre, D.J. (2025) &ldquo;Physical Illness in Patients with Severe Psychiatric Illness&rdquo; University of Dundee. <a href=\"https://doi.org/10.20933/100001420\">doi:10.20933/100001420</a>"
+  ],
+  "cpd": [
+    "Christmas, D., Matthews, K., Steele, J.D., MacVicar, B. (2012) &ldquo;Neurosurgery and Neuromodulation for Mental Disorder&rdquo; Royal College of Psychiatrists, CPD Online, parts 1 &amp; 2"
+  ],
+  "chapters": [
+    "Browne, S., Christmas, D., Steele, J.D., Eljamel, M.S., Matthews, K. (2013) &ldquo;Other Brain Stimulation Treatments&rdquo; <i>The ECT Handbook</i> (3rd Edition), Royal College of Psychiatrists",
+    "Ebmeier, K.P., Berge, A., Semple, D., Shah, P.J., Steele, J.D. (2012) &ldquo;Biological treatments of mood disorders&rdquo; in Power M. (ed.) <i>Mood Disorders: A Handbook of Science and Practice</i> (2nd ed.), John Wiley &amp; Sons",
+    "Steele, J.D. (2011) Chapter 5 &ldquo;Neuroimaging&rdquo; in <i>Companion to Psychiatric Studies</i>, ed. Johnstone E.C., Lawrie S.L. et al., Churchill Livingstone, Edinburgh",
+    "Steele, J.D. (2011) Chapter 2 &ldquo;Functional Neuroanatomy&rdquo; in <i>Companion to Psychiatric Studies</i>, ed. Johnstone E.C., Lawrie S.L. et al., Churchill Livingstone, Edinburgh",
+    "Ebmeier, K.P., Rose, E.J., Steele, J.D. (2007) &ldquo;Cognitive Impairment in Major Depression (the fMRI perspective)&rdquo; in Palomo T., Archer T., Beninger R.J. (eds.) <i>Implications of Comorbidity for Etiology and Treatment of Neuropsychiatric Disorders</i>, Editorial CYM, Madrid"
+  ]
+}

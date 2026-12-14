@@ -1,0 +1,33 @@
+{
+  "name": "Prof Douglas Steele",
+  "credentials": "MD · PhD · FRCPsych",
+  "role": "Consultant Psychiatrist & Clinical Professor",
+  "base_url": "https://dsteele3141.github.io/",
+  "description": "Prof Douglas Steele MD PhD FRCPsych: Consultant Psychiatrist, Clinical Professor and Professor of Neuroimaging, University of Dundee. Clinical, research, publications, teaching and background, organised by topic.",
+
+  "_scholar_note": "Google Scholar has no API: update these two lines by hand. The nightly build opens a GitHub issue as a reminder when checked_on is more than 6 months old.",
+  "scholar": { "h_index": 55, "checked_on": "2026-12-14", "url": "https://scholar.google.com/citations?hl=en&user=mnzd3ucAAAAJ&view_op=list_works" },
+
+  "orcid": "0000-0002-9822-8753",
+  "openalex_author": "A5055301974",
+  "zotero_user": "5652047",
+
+  "links": [
+    { "label": "ORCID", "url": "https://orcid.org/0000-0002-9822-8753" },
+    { "label": "Google Scholar", "url": "https://scholar.google.com/citations?hl=en&user=mnzd3ucAAAAJ&view_op=list_works" },
+    { "label": "Scopus", "url": "https://www.scopus.com/authid/detail.uri?authorId=7402404045" },
+    { "label": "University of Dundee", "url": "https://discovery.dundee.ac.uk/en/persons/douglas-steele/" },
+    { "label": "Zotero", "url": "https://www.zotero.org/dsteele333" },
+    { "label": "GitHub", "url": "https://github.com/dsteele3141" }
+  ],
+
+  "tabs": [
+    { "file": "index.html",        "content": "home.html",         "label": "Home",                 "blurb": "Profile & current posts",    "title": "Prof Douglas Steele" },
+    { "file": "clinical.html",     "content": "clinical.html",     "label": "Clinical",             "blurb": "Psychiatry practice",        "title": "Clinical" },
+    { "file": "research.html",     "content": "research.html",     "label": "Research",             "blurb": "Themes & funding",           "title": "Research" },
+    { "file": "publications.html", "content": "publications.html", "label": "Publications",         "blurb": "Filter by topic",            "title": "Publications" },
+    { "file": "teaching.html",     "content": "teaching.html",     "label": "Teaching & Leadership","blurb": "Supervision, committees",    "title": "Teaching & Leadership" },
+    { "file": "background.html",   "content": "background.html",   "label": "Background",           "blurb": "Physics to medicine",        "title": "Background" },
+    { "file": "perspectives.html", "content": "perspectives.html", "label": "Perspectives",         "blurb": "Concepts & essays",          "title": "Perspectives" }
+  ]
+}
