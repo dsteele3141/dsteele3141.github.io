@@ -30,7 +30,7 @@ header{border-bottom:1px solid var(--rule);padding:.55rem 1.2rem}
 @media(max-width:480px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr));position:static}}
 
 /* shared bits */
-.lede{font-size:1.12rem}
+.lede{}
 .mut{color:var(--mut);font-size:.9em}
 .sans,.metrics,.links,.kv,table{font-family:Inter,system-ui,sans-serif}
 .metrics{font-size:14.5px;background:var(--field);border-radius:6px;padding:.5rem .8rem}
