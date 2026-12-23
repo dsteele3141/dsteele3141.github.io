@@ -179,6 +179,8 @@ def build_preprints(zitems, cites):
             bits.append(f'<a class="doi" href="{esc(d["url"])}">{esc(d["url"].split("/")[2])}</a>')
         if pub:
             bits.append(f'Now published in <i>{esc(pub["journal"])}</i>. <a class="doi" href="https://doi.org/{esc(pub["DOI"])}">doi:{esc(pub["DOI"])}</a>')
+        if d.get("explainer"):
+            bits.append(f'<br><a href="{esc(d["explainer"])}">Explainer</a>')
         rows.append(f'<li>{" ".join(bits)}</li>')
     return "\n".join(rows + ["</ol>"])
 
