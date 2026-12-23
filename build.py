@@ -164,6 +164,7 @@ def build_preprints(zitems, cites):
     hand = [(p["date"], {**p, "publicationTitle": p["server"], "creators": [
         {"firstName": "Douglas", "lastName": "Steele"}]}) for p in PUBS["preprints"]]
     seen = {base(d["DOI"]) for _, d in hand}
+    published = {base(x) for x in PUBS["preprints_published"]}
     zot = [(date or str(y), d) for y, date, _, d in zitems if not (d.get("DOI") and base(d["DOI"]) in seen)]
     rows, last = [], None
     for date, d in sorted(hand + zot, key=lambda x: x[0], reverse=True):
@@ -171,6 +172,8 @@ def build_preprints(zitems, cites):
             rows.append(("</ol>" if last else "") + f'<h3 class="yr">{date[:4]}</h3><ol class="pubs">')
             last = date[:4]
         bits = entry_bits(d, cites)
+        mark = "**" if d.get("DOI") and base(d["DOI"]) in published else "*"  # key at the top of the page
+        bits[1] = bits[1].replace("</span>", mark + "</span>")
         if not d.get("DOI") and re.match(r"https?://", d.get("url") or ""):  # no DOI: link the Zotero URL
             bits.append(f'<a class="doi" href="{esc(d["url"])}">{esc(d["url"].split("/")[2])}</a>')
         rows.append(f'<li>{" ".join(bits)}</li>')

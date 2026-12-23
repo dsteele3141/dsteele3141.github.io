@@ -76,6 +76,7 @@
     ]
   },
   "_preprints_note": "Sole-author preprints not in Zotero My Publications. Those in Zotero are added automatically.",
+  "preprints_published": ["10.1101/2025.11.12.25340070"],
   "preprints": [
     {"date": "2026-12-23", "title": "A probabilistic world and its Bayesian observers: determinism as a limit in Dynamic Theory", "server": "Preprints.org", "DOI": "10.20944/preprints202612.2466.v1"},
     {"date": "2026-12-21", "title": "Special relativity, electromagnetism and Newtonian mechanics in Dynamic Theory", "server": "Preprints.org", "DOI": "10.20944/preprints202612.2214.v1"},
