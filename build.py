@@ -170,7 +170,10 @@ def build_preprints(zitems, cites):
         if date[:4] != last:
             rows.append(("</ol>" if last else "") + f'<h3 class="yr">{date[:4]}</h3><ol class="pubs">')
             last = date[:4]
-        rows.append(f'<li>{" ".join(entry_bits(d, cites))}</li>')
+        bits = entry_bits(d, cites)
+        if not d.get("DOI") and re.match(r"https?://", d.get("url") or ""):  # no DOI: link the Zotero URL
+            bits.append(f'<a class="doi" href="{esc(d["url"])}">{esc(d["url"].split("/")[2])}</a>')
+        rows.append(f'<li>{" ".join(bits)}</li>')
     return "\n".join(rows + ["</ol>"])
 
 
@@ -291,9 +294,9 @@ def main():
         "preprints": pre_html,
         "pubcount": str(npubs),
         "updated": f"{TODAY:%d %B %Y}",
-        "reports": "<ol class='plain'>" + "".join(f"<li>{r}</li>" for r in PUBS["reports"]) + "</ol>",
-        "cpd": "<ol class='plain'>" + "".join(f"<li>{r}</li>" for r in PUBS["cpd"]) + "</ol>",
-        "chapters": "<ol class='plain'>" + "".join(f"<li>{r}</li>" for r in PUBS["chapters"]) + "</ol>",
+        "reports": "<ol class='plain refs'>" + "".join(f"<li>{r}</li>" for r in PUBS["reports"]) + "</ol>",
+        "cpd": "<ol class='plain refs'>" + "".join(f"<li>{r}</li>" for r in PUBS["cpd"]) + "</ol>",
+        "chapters": "<ol class='plain refs'>" + "".join(f"<li>{r}</li>" for r in PUBS["chapters"]) + "</ol>",
     }
 
     OUT.mkdir(exist_ok=True)  # empty it rather than delete it: a preview server may have it open
