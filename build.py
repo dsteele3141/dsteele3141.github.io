@@ -5,7 +5,8 @@ Pages are content/*.html fragments wrapped in one template with the tab bar.
 Markers in the fragments are filled in at build time:
   <!-- @metrics -->       h-index / citation line (Scholar by hand, OpenAlex live)
   <!-- @links -->         profile links from data/site.json
-  <!-- @publications -->  the full, filterable publication list (Zotero)
+  <!-- @publications -->  the filterable list of journal articles (Zotero); never preprints or abstracts
+  <!-- @preprints -->     preprints: data/publications.json 'preprints' plus any in Zotero
   <!-- @pubcount -->      number of articles in the list
   <!-- @updated -->       build date
 
@@ -122,7 +123,7 @@ def norm_doi(d):
 def kind_of(d):
     j = (d.get("publicationTitle") or "").lower()
     t = d.get("title") or ""
-    if "rxiv" in j or "research square" in j:
+    if d.get("itemType") == "preprint" or re.search(r"rxiv|research square|preprints\.org", j):
         return "preprint"
     if re.match(r"^[PS]\.\d", t):
         return "abstract"
@@ -137,6 +138,42 @@ def topics_of(key, d):
     return found or ["other"]
 
 
+def entry_bits(d, cites):
+    """Authors, title, venue, DOI and citations of one Zotero item, as HTML pieces."""
+    doi = norm_doi(d.get("DOI"))
+    bits = [f'<span class="au">{author_html(d.get("creators", []))}</span>',
+            f'<span class="ti">{esc(d["title"].rstrip("."))}.</span>']
+    venue = esc(d.get("publicationTitle") or d.get("repository"))
+    vol = esc(d.get("volume"))
+    if venue:
+        v = f"<i>{venue}</i>"
+        if vol and "press" not in vol.lower():
+            v += f" {vol}" + (f"({esc(d.get('issue'))})" if d.get("issue") else "") + (f": {esc(d.get('pages'))}" if d.get("pages") else "")
+        bits.append(v + ".")
+    if doi:
+        bits.append(f'<a class="doi" href="https://doi.org/{esc(doi)}">doi:{esc(doi)}</a>')
+        if cites.get(doi):
+            bits.append(f'<span class="cites" title="Citations (OpenAlex)">cited {cites[doi]}</span>')
+    return bits
+
+
+def build_preprints(zitems, cites):
+    """Hand-kept preprints plus those in Zotero, newest first, grouped by year."""
+    def base(doi):  # ignore the version, so a new version isn't listed twice
+        return re.sub(r"\.?v\d+$", "", norm_doi(doi))
+    hand = [(p["date"], {**p, "publicationTitle": p["server"], "creators": [
+        {"firstName": "Douglas", "lastName": "Steele"}]}) for p in PUBS["preprints"]]
+    seen = {base(d["DOI"]) for _, d in hand}
+    zot = [(date or str(y), d) for y, date, _, d in zitems if not (d.get("DOI") and base(d["DOI"]) in seen)]
+    rows, last = [], None
+    for date, d in sorted(hand + zot, key=lambda x: x[0], reverse=True):
+        if date[:4] != last:
+            rows.append(("</ol>" if last else "") + f'<h3 class="yr">{date[:4]}</h3><ol class="pubs">')
+            last = date[:4]
+        rows.append(f'<li>{" ".join(entry_bits(d, cites))}</li>')
+    return "\n".join(rows + ["</ol>"])
+
+
 def build_publications(zitems, cites):
     items = []
     for it in zitems:
@@ -149,6 +186,9 @@ def build_publications(zitems, cites):
             continue
         items.append((y, (it.get("meta") or {}).get("parsedDate", ""), it["key"], d))
     items.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    dois = {norm_doi(d.get("DOI")) for *_, d in items} | {norm_doi(p["DOI"]) for p in PUBS["preprints"]}
+    preprints = [x for x in items if kind_of(x[3]) == "preprint"]
+    items = [x for x in items if kind_of(x[3]) == "article"]  # conference abstracts are not listed anywhere
 
     labels = {t["id"]: t["label"] for t in PUBS["topics"]}
     labels["other"] = PUBS["other_label"]
@@ -163,25 +203,8 @@ def build_publications(zitems, cites):
                 rows.append("</ol>")
             rows.append(f'<h3 class="yr" data-year="{y}">{y}</h3><ol class="pubs">')
             last_year = y
-        doi = norm_doi(d.get("DOI"))
-        bits = [f'<span class="au">{author_html(d.get("creators", []))}</span>',
-                f'<span class="ti">{esc(d["title"].rstrip("."))}.</span>']
-        venue = esc(d.get("publicationTitle"))
-        vol = esc(d.get("volume"))
-        if venue:
-            v = f"<i>{venue}</i>"
-            if vol and "press" not in vol.lower():
-                v += f" {vol}" + (f"({esc(d.get('issue'))})" if d.get("issue") else "") + (f": {esc(d.get('pages'))}" if d.get("pages") else "")
-            bits.append(v + ".")
-        kind = kind_of(d)
-        if kind != "article":
-            bits.append(f'<span class="kind">{kind}</span>')
-        if doi:
-            bits.append(f'<a class="doi" href="https://doi.org/{esc(doi)}">doi:{esc(doi)}</a>')
-            if cites.get(doi):
-                bits.append(f'<span class="cites" title="Citations (OpenAlex)">cited {cites[doi]}</span>')
         chips = "".join(f'<span class="tp tp-{t}">{esc(labels[t])}</span>' for t in tops)
-        rows.append(f'<li data-t="{" ".join(tops)}" data-k="{kind}">{" ".join(bits)}<span class="tps">{chips}</span></li>')
+        rows.append(f'<li data-t="{" ".join(tops)}" >{" ".join(entry_bits(d, cites))}<span class="tps">{chips}</span></li>')
     rows.append("</ol>")
 
     order = [t["id"] for t in PUBS["topics"]] + ["other"]
@@ -190,9 +213,8 @@ def build_publications(zitems, cites):
               for t in order if counts.get(t)]
     controls = (f'<div class="filters" role="group" aria-label="Filter by topic">{"".join(chips)}</div>'
                 '<div class="filters2"><input type="search" id="q" placeholder="Search titles, authors, journals" aria-label="Search publications">'
-                '<label><input type="checkbox" id="xk" checked> include preprints &amp; abstracts</label>'
                 '<span id="n" aria-live="polite"></span></div>')
-    return controls + '<div id="publist">' + "\n".join(rows) + "</div>", len(items), {norm_doi(d.get("DOI")) for *_, d in items}
+    return controls + '<div id="publist">' + "\n".join(rows) + "</div>", len(items), dois, build_preprints(preprints, cites)
 
 
 # ---------------------------------------------------------------- page assembly
@@ -213,7 +235,7 @@ def links_html():
 
 def page(tab, body):
     nav = "".join(
-        f'<a href="{t["file"] if t["file"] != "index.html" else "./"}"{" class=here aria-current=page" if t is tab else ""}>'
+        f'<a href="{t["file"] if t["file"] != "index.html" else "./"}"{" class=here aria-current=page" if t is tab else " class=here" if t["file"] == tab.get("parent") else ""}>'
         f'<b>{esc(t["label"])}</b><span>{esc(t["blurb"])}</span></a>' for t in SITE["tabs"])
     title = SITE["name"] if tab["file"] == "index.html" else f'{tab["title"]} · {SITE["name"]}'
     url = SITE["base_url"] + ("" if tab["file"] == "index.html" else tab["file"])
@@ -261,11 +283,12 @@ def main():
     works = cached("openalex_works.json", fetch_openalex_works)
     cites = {norm_doi(w.get("doi")): w.get("cited_by_count", 0) for w in works if w.get("doi")}
 
-    pubs_html, npubs, zdois = build_publications(zitems, cites)
+    pubs_html, npubs, zdois, pre_html = build_publications(zitems, cites)
     fills = {
         "metrics": metrics_html(oa),
         "links": links_html(),
         "publications": pubs_html,
+        "preprints": pre_html,
         "pubcount": str(npubs),
         "updated": f"{TODAY:%d %B %Y}",
         "reports": "<ol class='plain'>" + "".join(f"<li>{r}</li>" for r in PUBS["reports"]) + "</ol>",
@@ -277,7 +300,8 @@ def main():
     for p in OUT.iterdir():
         shutil.rmtree(p) if p.is_dir() else p.unlink()
     shutil.copytree(ROOT / "assets", OUT / "assets")
-    for tab in SITE["tabs"]:
+    pages = SITE["tabs"] + SITE["subpages"]
+    for tab in pages:
         body = (ROOT / "content" / tab["content"]).read_text(encoding="utf-8")
         body = re.sub(r"<!-- @(\w+) -->", lambda m: fills.get(m.group(1), m.group(0)), body)
         left = re.findall(r"<!-- @\w+ -->", body)
@@ -289,7 +313,7 @@ def main():
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{SITE['base_url']}{'' if t['file'] == 'index.html' else t['file']}</loc>"
-                  f"<lastmod>{TODAY}</lastmod></url>\n" for t in SITE["tabs"]) + "</urlset>\n")
+                  f"<lastmod>{TODAY}</lastmod></url>\n" for t in pages) + "</urlset>\n")
 
     # Papers OpenAlex knows about that are not in Zotero 'My Publications': a to-do list, not published.
     missing = sorted((w for w in works if w.get("doi") and norm_doi(w["doi"]) not in zdois
@@ -304,7 +328,7 @@ def main():
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write(f"scholar_stale={'true' if stale else 'false'}\n")
-    print(f"built {len(SITE['tabs'])} pages, {npubs} publications, {len(missing)} OpenAlex works not in Zotero"
+    print(f"built {len(pages)} pages, {npubs} publications, {len(missing)} OpenAlex works not in Zotero"
           + ("; Google Scholar h-index is over 6 months old" if stale else ""))
 
 

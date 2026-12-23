@@ -29,5 +29,10 @@
     { "file": "teaching.html",     "content": "teaching.html",     "label": "Teaching & Leadership","blurb": "Supervision, committees",    "title": "Teaching & Leadership" },
     { "file": "background.html",   "content": "background.html",   "label": "Background",           "blurb": "Physics to medicine",        "title": "Background" },
     { "file": "perspectives.html", "content": "perspectives.html", "label": "Perspectives",         "blurb": "Concepts & essays",          "title": "Perspectives" }
+  ],
+
+  "_subpages_note": "Pages without a tab of their own; the parent's tab is highlighted.",
+  "subpages": [
+    { "file": "preprints.html", "content": "preprints.html", "parent": "publications.html", "title": "Preprints" }
   ]
 }

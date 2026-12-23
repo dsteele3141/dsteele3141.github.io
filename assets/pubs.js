@@ -1,8 +1,8 @@
-// Topic chips, search and preprint toggle for the publication list.
+// Topic chips and search for the publication list.
 // The list is plain HTML, so it still shows in full without this script.
 (() => {
   const chips = [...document.querySelectorAll('.chip')];
-  const q = document.getElementById('q'), xk = document.getElementById('xk'), n = document.getElementById('n');
+  const q = document.getElementById('q'), n = document.getElementById('n');
   const items = [...document.querySelectorAll('#publist li')];
   let topic = new URLSearchParams(location.search).get('topic') || 'all';
 
@@ -11,7 +11,6 @@
     let shown = 0;
     for (const li of items) {
       const ok = (topic === 'all' || li.dataset.t.split(' ').includes(topic))
-        && (xk.checked || li.dataset.k === 'article')
         && words.every(w => li.textContent.toLowerCase().includes(w));
       li.classList.toggle('hide', !ok);
       if (ok) shown++;
@@ -29,6 +28,5 @@
   }
   chips.forEach(c => c.addEventListener('click', () => { topic = c.dataset.t; apply(); }));
   q.addEventListener('input', apply);
-  xk.addEventListener('change', apply);
   apply();
 })();

@@ -72,9 +72,8 @@ h3.yr{font-size:1.05rem;border-bottom:1px solid var(--rule);padding-bottom:.2rem
 ol.pubs{list-style:none;padding:0;margin:0}
 ol.pubs li{margin:.55rem 0 .8rem;font-size:15.5px;line-height:1.5}
 ol.pubs .ti{display:block}
-.doi,.cites,.kind,.tp{font:12.5px Inter,system-ui,sans-serif;white-space:nowrap}
+.doi,.cites,.tp{font:12.5px Inter,system-ui,sans-serif;white-space:nowrap}
 .cites{color:var(--mut)}
-.kind{background:var(--warn);border-radius:3px;padding:0 .35em}
 .tps{display:block;margin-top:.1rem}
 .tp{display:inline-block;color:var(--mut);margin-right:.7rem}.tp::before{content:"#";color:var(--ac)}
 .hide{display:none!important}
