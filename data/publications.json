@@ -5,7 +5,11 @@
     "Z2DGZBI5": "wrong Steele",
     "BPZYHUXK": "duplicate",
     "LYKYCGMC": "duplicate",
-    "SN7TSW9Q": "duplicate"
+    "SN7TSW9Q": "duplicate",
+    "7485GD38": "conference abstract (J Psychopharmacol 2011)",
+    "U59N9H3I": "conference abstract (Biol Psychiatry 2002)",
+    "96BCH5NC": "conference abstract, not a preprint (SINAPSE 2025)",
+    "KQG3K66H": "conference poster, not a preprint (ARUK 2025)"
   },
   "_topics_note": "Each article gets every topic whose regex matches its title + journal (case-insensitive). 'overrides' replaces the topics for one Zotero key. Articles with no match go under 'other'.",
   "topics": [
@@ -87,6 +91,7 @@
     "Christmas, D., Matthews, K., Steele, J.D., MacVicar, B. (2012) &ldquo;Neurosurgery and Neuromodulation for Mental Disorder&rdquo; Royal College of Psychiatrists, CPD Online, parts 1 &amp; 2"
   ],
   "chapters": [
+    "Rooke, E., Steele, J.D., Gilbertson, T. (2021) &ldquo;Neurobiological Complications of Alcohol and Substance Misuse&rdquo; in el-Guebaly N., Carr&agrave; G., Galanter M., Baldacchino A.M. (eds.) <i>Textbook of Addiction Treatment: International Perspectives</i>, Springer, pp. 1143&ndash;1157. <a href=\"https://doi.org/10.1007/978-3-030-36391-8_80\">doi:10.1007/978-3-030-36391-8_80</a>",
     "Browne, S., Christmas, D., Steele, J.D., Eljamel, M.S., Matthews, K. (2013) &ldquo;Other Brain Stimulation Treatments&rdquo; <i>The ECT Handbook</i> (3rd Edition), Royal College of Psychiatrists",
     "Ebmeier, K.P., Berge, A., Semple, D., Shah, P.J., Steele, J.D. (2012) &ldquo;Biological treatments of mood disorders&rdquo; in Power M. (ed.) <i>Mood Disorders: A Handbook of Science and Practice</i> (2nd ed.), John Wiley &amp; Sons",
     "Steele, J.D. (2011) Chapter 5 &ldquo;Neuroimaging&rdquo; in <i>Companion to Psychiatric Studies</i>, ed. Johnstone E.C., Lawrie S.L. et al., Churchill Livingstone, Edinburgh",
