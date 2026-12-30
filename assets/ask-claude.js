@@ -1,6 +1,6 @@
 /* Ask Claude: adds "Ask Claude" buttons to an Explainer page.
    The reader's question and the page text (at the reading level on show) are
-   copied; the reader is told to paste them, then opens Claude in a new tab.
+   copied and Claude opens in a new tab, where the reader pastes them.
    No API key, no cookies, and nothing is sent anywhere by this script.
    Use: <script src="https://dsteele3141.github.io/assets/ask-claude.js" defer></script> before </body> */
 (() => {
@@ -91,6 +91,8 @@
   document.head.append(css);
 
   // ---- dialog ----
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const keys = /Mac/.test(navigator.platform) ? '⌘ V' : 'Ctrl + V';
   const d = document.createElement('dialog');
   d.className = 'askd';
   d.setAttribute('aria-labelledby', 'askd-h');
@@ -102,9 +104,9 @@
 <fieldset><legend>Give Claude</legend>
 <label class="sec"><input type="radio" name="scope" value="section"> This section: <span class="sn"></span></label>
 <label><input type="radio" name="scope" value="page"> The whole page (long, so it uses more of your Claude allowance)</label></fieldset>
-<p class="askd-small">Your question and the <span class="lv"></span> text are copied. You then open Claude, <b>paste</b> them into its message box and send. You need a Claude account; a free one will do.</p>
+<p class="askd-small">Your question and the <span class="lv"></span> text are copied and Claude opens in a new tab. <b>Paste</b> them into its message box and send. You need a Claude account; a free one will do.</p>
 <p class="askd-small">Claude is an AI and can make mistakes. Its answers are not the author’s.</p>
-<div class="askd-row"><button type="submit" class="ask-claude fill">Copy the text</button><button type="button" class="ask-claude close">Close</button></div>
+<div class="askd-row"><button type="submit" class="ask-claude fill">Copy, open Claude, ${touch ? 'paste' : keys}</button><button type="button" class="ask-claude close">Close</button></div>
 </div>
 <div class="done" role="status"></div>
 <textarea class="manual" rows="6" readonly hidden aria-label="Text to copy"></textarea>
@@ -131,8 +133,8 @@
     e.preventDefault();
     const out = compose(form.elements.q.value.trim(), form.elements.scope.value === 'section' ? current : null);
     const asked = form.elements.q.value.trim() !== '';
-    const paste = matchMedia('(pointer: coarse)').matches ? 'press and hold in the message box, then tap <b>Paste</b>'
-      : `click in the message box and press <kbd>${/Mac/.test(navigator.platform) ? '⌘ V' : 'Ctrl + V'}</kbd>`;
+    const paste = touch ? 'press and hold in the message box, then tap <b>Paste</b>'
+      : `click in the message box and press <kbd>${keys}</kbd>`;
     let copied = true;
     try {
       await navigator.clipboard.writeText(out);
@@ -143,10 +145,15 @@
     $('.done').innerHTML = `
 <p class="askd-lead">${copied ? 'Copied. Now paste it into Claude.' : 'Your browser blocked copying. Copy the selected text below, then paste it into Claude.'}</p>
 <p>Claude’s message box will be <b>empty</b> until you paste.</p>
-<ol><li>Open Claude with the button below.</li><li>There, ${paste}.</li><li>${asked ? 'Send it. Your question is included.' : 'Add your question, then send.'}</li></ol>
+<ol><li>${copied ? 'Go to the Claude tab. If none opened, use the button below.' : 'Open Claude with the button below.'}</li><li>There, ${paste}.</li><li>${asked ? 'Send it. Your question is included.' : 'Add your question, then send.'}</li></ol>
 <div class="askd-row"><a class="ask-claude fill" href="${CLAUDE}" target="_blank" rel="noopener">Open Claude</a><button type="button" class="ask-claude back">Back</button></div>`;
     $('.back').addEventListener('click', () => { $('.done').textContent = ''; $('.manual').hidden = true; $('.ask').hidden = false; form.elements.q.focus(); });
-    if (copied) { $('.done a').focus(); return; }
+    if (copied) {
+      $('.done a').focus();
+      const w = window.open(CLAUDE, '_blank');
+      if (w) w.opener = null;
+      return;
+    }
     const m = $('.manual');
     m.value = out; m.hidden = false; m.focus(); m.select();
   });
