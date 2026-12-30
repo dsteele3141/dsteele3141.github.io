@@ -173,7 +173,7 @@ def build_preprints(zitems, cites):
             last = date[:4]
         bits = entry_bits(d, cites)
         pub = published.get(base(d["DOI"])) if d.get("DOI") else None
-        mark = "**" if pub else "*"  # key at the top of the page
+        mark = "*" if pub else ""  # key at the top of the page
         bits[1] = bits[1].replace("</span>", mark + "</span>")
         if d.get("link"):  # DOI not registered yet: show it, but open the server's page
             bits = [b.replace(f'https://doi.org/{esc(norm_doi(d["DOI"]))}', esc(d["link"])) for b in bits]
