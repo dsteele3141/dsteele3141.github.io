@@ -73,16 +73,16 @@
   // ---- appearance: uses the page's own colours ----
   const css = document.createElement('style');
   css.textContent = `
-.ask-claude{font:600 14px/1.3 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;margin:.2em 0 1.2em;border:1px solid var(--ac,#0b5d63);border-radius:4px;background:var(--bg,#fff);color:var(--ac,#0b5d63);cursor:pointer}
-.ask-claude.fill{background:var(--ac,#0b5d63);color:var(--bg,#fff)}
-.ask-claude:focus-visible,.askd a:focus-visible,.askd textarea:focus-visible{outline:3px solid var(--ac,#0b5d63);outline-offset:2px}
+.ask-claude{font:600 14px/1.3 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;margin:.2em 0 1.2em;border:1px solid var(--ac,light-dark(#0b5d63,#5fc1c8));border-radius:4px;background:var(--bg,#fff);color:var(--ac,light-dark(#0b5d63,#5fc1c8));cursor:pointer}
+.ask-claude.fill{background:var(--ac,light-dark(#0b5d63,#5fc1c8));color:var(--bg,#fff)}
+.ask-claude:focus-visible,.askd a:focus-visible,.askd textarea:focus-visible{outline:3px solid var(--ac,light-dark(#0b5d63,#5fc1c8));outline-offset:2px}
 .askd{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:22px;border:1px solid var(--rule,#ccc);border-radius:8px;background:var(--bg,#fff);color:var(--ink,#14161a);font:16px/1.5 Inter,system-ui,sans-serif}
 .askd::backdrop{background:rgba(0,0,0,.45)}
 .askd h2{font-size:24px;margin:0 0 .6em}.askd p{margin:.7em 0}
 .askd label{display:block;margin:.35em 0}.askd label.q{font-weight:600}
-.askd textarea{display:block;width:100%;margin-top:.3em;padding:10px;font:inherit;font-weight:400;color:inherit;background:var(--field,#f3f6f6);border:1px solid var(--rule,#ccc);border-radius:4px;resize:vertical}
+.askd textarea{display:block;width:100%;margin-top:.3em;padding:10px;font:inherit;font-weight:400;color:inherit;background:var(--field,light-dark(#f3f6f6,#171b23));border:1px solid var(--rule,#ccc);border-radius:4px;resize:vertical}
 .askd fieldset{border:0;padding:0;margin:.9em 0}.askd legend{font-weight:600;padding:0}
-.askd .small{font-size:14px;color:var(--mut,#4a5258)}
+.askd .small{font-size:14px;color:var(--mut,light-dark(#4a5258,#a3aab8))}
 .askd .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:1em}.askd .row .ask-claude{margin:0}
 .askd [hidden]{display:none}`;
   document.head.append(css);
