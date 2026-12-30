@@ -158,7 +158,7 @@ def entry_bits(d, cites):
 
 
 def build_preprints(zitems, cites):
-    """Hand-kept preprints plus those in Zotero, newest first, grouped by year."""
+    """Grouped by year, newest year first: hand-kept preprints in file (reading) order, then Zotero's, newest first."""
     def base(doi):  # ignore the version, so a new version isn't listed twice
         return re.sub(r"\.?v\d+$", "", norm_doi(doi))
     hand = [(p["date"], {**p, "publicationTitle": p["server"], "creators": [
@@ -167,7 +167,7 @@ def build_preprints(zitems, cites):
     published = {base(k): v for k, v in PUBS["preprints_published"].items()}
     zot = [(date or str(y), d) for y, date, _, d in zitems if not (d.get("DOI") and base(d["DOI"]) in seen)]
     rows, last = [], None
-    for date, d in sorted(hand + zot, key=lambda x: x[0], reverse=True):
+    for date, d in sorted(hand + sorted(zot, key=lambda x: x[0], reverse=True), key=lambda x: x[0][:4], reverse=True):
         if date[:4] != last:
             rows.append(("</ol>" if last else "") + f'<h3 class="yr">{date[:4]}</h3><ol class="pubs">')
             last = date[:4]
