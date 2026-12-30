@@ -1,6 +1,6 @@
 /* Ask Claude: adds "Ask Claude" buttons to an Explainer page.
    The reader's question and the page text (at the reading level on show) are
-   copied, and Claude opens in a new tab for the reader to paste them into.
+   copied; the reader is told to paste them, then opens Claude in a new tab.
    No API key, no cookies, and nothing is sent anywhere by this script.
    Use: <script src="https://dsteele3141.github.io/assets/ask-claude.js" defer></script> before </body> */
 (() => {
@@ -82,8 +82,11 @@
 .askd label{display:block;margin:.35em 0}.askd label.q{font-weight:600}
 .askd textarea{display:block;width:100%;margin-top:.3em;padding:10px;font:inherit;font-weight:400;color:inherit;background:var(--field,light-dark(#f3f6f6,#171b23));border:1px solid var(--rule,#ccc);border-radius:4px;resize:vertical}
 .askd fieldset{border:0;padding:0;margin:.9em 0}.askd legend{font-weight:600;padding:0}
-.askd .small{font-size:14px;color:var(--mut,light-dark(#4a5258,#a3aab8))}
-.askd .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:1em}.askd .row .ask-claude{margin:0}
+.askd .askd-small{font-size:14px;color:var(--mut,light-dark(#4a5258,#a3aab8))}
+.askd .askd-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:1em}.askd .askd-row .ask-claude{margin:0}
+.askd .askd-lead{font-size:20px;font-weight:600;line-height:1.4}.askd ol{margin:.7em 0;padding-left:1.4em;font-size:18px}.askd li{margin:.45em 0}
+.askd kbd{font:600 .9em Consolas,monospace;padding:.1em .45em;border:1px solid currentColor;border-radius:4px;white-space:nowrap}
+.askd a.ask-claude{display:inline-flex;align-items:center;text-decoration:none}
 .askd [hidden]{display:none}`;
   document.head.append(css);
 
@@ -94,13 +97,15 @@
   d.innerHTML = `
 <h2 id="askd-h">Ask Claude</h2>
 <form>
+<div class="ask">
 <label class="q">Your question<textarea name="q" rows="3"></textarea></label>
 <fieldset><legend>Give Claude</legend>
 <label class="sec"><input type="radio" name="scope" value="section"> This section: <span class="sn"></span></label>
 <label><input type="radio" name="scope" value="page"> The whole page (long, so it uses more of your Claude allowance)</label></fieldset>
-<p class="small">Your question and the <span class="lv"></span> text are copied, and Claude opens in a new tab. Paste them into the message box and send. You need a Claude account; a free one will do.</p>
-<p class="small">Claude is an AI and can make mistakes. Its answers are not the author’s.</p>
-<div class="row"><button type="submit" class="ask-claude fill">Copy and open Claude</button><button type="button" class="ask-claude close">Close</button></div>
+<p class="askd-small">Your question and the <span class="lv"></span> text are copied. You then open Claude, <b>paste</b> them into its message box and send. You need a Claude account; a free one will do.</p>
+<p class="askd-small">Claude is an AI and can make mistakes. Its answers are not the author’s.</p>
+<div class="askd-row"><button type="submit" class="ask-claude fill">Copy the text</button><button type="button" class="ask-claude close">Close</button></div>
+</div>
 <div class="done" role="status"></div>
 <textarea class="manual" rows="6" readonly hidden aria-label="Text to copy"></textarea>
 </form>`;
@@ -116,6 +121,7 @@
     form.elements.scope.value = section ? 'section' : 'page';
     $('.lv').textContent = LEVELS[level()] ? LEVELS[level()] + '-level' : 'page';
     $('.done').textContent = '';
+    $('.ask').hidden = false;
     $('.manual').hidden = true;
     d.showModal();
     form.elements.q.focus();
@@ -124,18 +130,25 @@
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const out = compose(form.elements.q.value.trim(), form.elements.scope.value === 'section' ? current : null);
-    const link = `<a href="${CLAUDE}" target="_blank" rel="noopener">Open Claude</a>`;
+    const asked = form.elements.q.value.trim() !== '';
+    const paste = matchMedia('(pointer: coarse)').matches ? 'press and hold in the message box, then tap <b>Paste</b>'
+      : `click in the message box and press <kbd>${/Mac/.test(navigator.platform) ? '⌘ V' : 'Ctrl + V'}</kbd>`;
+    let copied = true;
     try {
       await navigator.clipboard.writeText(out);
     } catch (err) {
-      const m = $('.manual');
-      m.value = out; m.hidden = false; m.focus(); m.select();
-      $('.done').innerHTML = `<p>Your browser blocked copying. Copy the selected text below, then ${link} and paste it.</p>`;
-      return;
+      copied = false;
     }
-    $('.done').innerHTML = `<p><b>Copied.</b> Paste it into Claude’s message box. If no new tab opened: ${link}.</p>`;
-    const w = window.open(CLAUDE, '_blank');
-    if (w) w.opener = null;
+    $('.ask').hidden = true;
+    $('.done').innerHTML = `
+<p class="askd-lead">${copied ? 'Copied. Now paste it into Claude.' : 'Your browser blocked copying. Copy the selected text below, then paste it into Claude.'}</p>
+<p>Claude’s message box will be <b>empty</b> until you paste.</p>
+<ol><li>Open Claude with the button below.</li><li>There, ${paste}.</li><li>${asked ? 'Send it. Your question is included.' : 'Add your question, then send.'}</li></ol>
+<div class="askd-row"><a class="ask-claude fill" href="${CLAUDE}" target="_blank" rel="noopener">Open Claude</a><button type="button" class="ask-claude back">Back</button></div>`;
+    $('.back').addEventListener('click', () => { $('.done').textContent = ''; $('.manual').hidden = true; $('.ask').hidden = false; form.elements.q.focus(); });
+    if (copied) { $('.done a').focus(); return; }
+    const m = $('.manual');
+    m.value = out; m.hidden = false; m.focus(); m.select();
   });
   $('.close').addEventListener('click', () => d.close());
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
