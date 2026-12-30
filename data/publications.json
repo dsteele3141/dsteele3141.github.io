@@ -75,6 +75,9 @@
       "other"
     ]
   },
+  "preprints_intro": {
+    "2026": "The correspondence principle is fundamental to science: a new theory should reproduce the established one under the conditions where that is known to work, as Einstein’s relativity gives Newton’s mechanics at low speeds. The Dynamic Theory project explores this principle. Starting from the laws of thermodynamics, it recovers established sectors of physics by correspondence, each under a stated condition. One motivation was to attempt to recover the free energy principle, an influential theory in neuroscience, as a sector of physics."
+  },
   "_preprints_note": "Sole-author preprints not in Zotero My Publications. Listed in reading order within each year (keep this order); those in Zotero are added after them automatically. Optional link: page to open instead of doi.org while a new DOI is not yet registered; delete it once the DOI resolves.",
   "preprints_published": {
     "10.1101/2025.11.12.25340070": {"journal": "Alzheimer's Research & Therapy", "DOI": "10.1186/s13195-026-02079-4"}

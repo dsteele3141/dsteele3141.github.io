@@ -169,7 +169,7 @@ def build_preprints(zitems, cites):
     rows, last = [], None
     for date, d in sorted(hand + sorted(zot, key=lambda x: x[0], reverse=True), key=lambda x: x[0][:4], reverse=True):
         if date[:4] != last:
-            rows.append(("</ol>" if last else "") + f'<h3 class="yr">{date[:4]}</h3><ol class="pubs">')
+            rows.append(("</ol>" if last else "") + f'<h3 class="yr">{date[:4]}</h3>' + (f"<p>{intro}</p>" if (intro := PUBS.get("preprints_intro", {}).get(date[:4])) else "") + '<ol class="pubs">')
             last = date[:4]
         bits = entry_bits(d, cites)
         pub = published.get(base(d["DOI"])) if d.get("DOI") else None
