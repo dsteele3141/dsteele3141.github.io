@@ -6,7 +6,8 @@ Markers in the fragments are filled in at build time:
   <!-- @metrics -->       h-index / citation line (Scholar by hand, OpenAlex live)
   <!-- @links -->         profile links from data/site.json
   <!-- @publications -->  the filterable list of journal articles (Zotero); never preprints or abstracts
-  <!-- @preprints -->     Dynamic Theory preprints: data/publications.json 'preprints' only, never Zotero's
+  <!-- @preprints -->     preprints: data/publications.json 'preprints' plus any in Zotero
+  <!-- @dtpreprints -->   only the hand-kept Dynamic Theory ones, for the stand-alone collaborators' page
   <!-- @pubcount -->      number of articles in the list
   <!-- @updated -->       build date
 
@@ -157,7 +158,37 @@ def entry_bits(d, cites):
     return bits
 
 
-def build_preprints(cites):
+def build_preprints(zitems, cites):
+    """Grouped by year, newest year first: hand-kept preprints in file (reading) order, then Zotero's, newest first."""
+    def base(doi):  # ignore the version, so a new version isn't listed twice
+        return re.sub(r"\.?v\d+$", "", norm_doi(doi))
+    hand = [(p["date"], {**p, "publicationTitle": p["server"], "creators": [
+        {"firstName": "Douglas", "lastName": "Steele"}]}) for p in PUBS["preprints"]]
+    seen = {base(d["DOI"]) for _, d in hand}
+    published = {base(k): v for k, v in PUBS["preprints_published"].items()}
+    zot = [(date or str(y), d) for y, date, _, d in zitems if not (d.get("DOI") and base(d["DOI"]) in seen)]
+    rows, last = [], None
+    for date, d in sorted(hand + sorted(zot, key=lambda x: x[0], reverse=True), key=lambda x: x[0][:4], reverse=True):
+        if date[:4] != last:
+            rows.append(("</ol>" if last else "") + f'<h3 class="yr">{date[:4]}</h3>' + (f"<p>{intro}</p>" if (intro := PUBS.get("preprints_intro", {}).get(date[:4])) else "") + '<ol class="pubs">')
+            last = date[:4]
+        bits = entry_bits(d, cites)
+        pub = published.get(base(d["DOI"])) if d.get("DOI") else None
+        mark = "*" if pub else ""  # key at the top of the page
+        bits[1] = bits[1].replace("</span>", mark + "</span>")
+        if d.get("link"):  # DOI not registered yet: show it, but open the server's page
+            bits = [b.replace(f'https://doi.org/{esc(norm_doi(d["DOI"]))}', esc(d["link"])) for b in bits]
+        if not d.get("DOI") and re.match(r"https?://", d.get("url") or ""):  # no DOI: link the Zotero URL
+            bits.append(f'<a class="doi" href="{esc(d["url"])}">{esc(d["url"].split("/")[2])}</a>')
+        if pub:
+            bits.append(f'Now published in <i>{esc(pub["journal"])}</i>. <a class="doi" href="https://doi.org/{esc(pub["DOI"])}">doi:{esc(pub["DOI"])}</a>')
+        if d.get("explainer"):
+            bits.append(f'<br><a href="{esc(d["explainer"])}">Explainer</a>')
+        rows.append(f'<li>{" ".join(bits)}</li>')
+    return "\n".join(rows + ["</ol>"])
+
+
+def build_dtpreprints(cites):
     """The hand-kept Dynamic Theory preprints, in file (reading) order, each with its Explainer link."""
     rows = ['<ol class="pubs">']
     for p in PUBS["preprints"]:
@@ -184,7 +215,8 @@ def build_publications(zitems, cites):
         items.append((y, (it.get("meta") or {}).get("parsedDate", ""), it["key"], d))
     items.sort(key=lambda x: (x[0], x[1]), reverse=True)
     dois = {norm_doi(d.get("DOI")) for *_, d in items} | {norm_doi(p["DOI"]) for p in PUBS["preprints"]}
-    items = [x for x in items if kind_of(x[3]) == "article"]  # preprints and conference abstracts are left out
+    preprints = [x for x in items if kind_of(x[3]) == "preprint"]
+    items = [x for x in items if kind_of(x[3]) == "article"]  # conference abstracts are not listed anywhere
 
     labels = {t["id"]: t["label"] for t in PUBS["topics"]}
     labels["other"] = PUBS["other_label"]
@@ -210,7 +242,7 @@ def build_publications(zitems, cites):
     controls = (f'<div class="filters" role="group" aria-label="Filter by topic">{"".join(chips)}</div>'
                 '<div class="filters2"><input type="search" id="q" placeholder="Search titles, authors, journals" aria-label="Search publications">'
                 '<span id="n" aria-live="polite"></span></div>')
-    return controls + '<div id="publist">' + "\n".join(rows) + "</div>", len(items), dois, build_preprints(cites)
+    return controls + '<div id="publist">' + "\n".join(rows) + "</div>", len(items), dois, build_preprints(preprints, cites)
 
 
 # ---------------------------------------------------------------- page assembly
@@ -313,6 +345,7 @@ def main():
         "links": links_html(),
         "publications": pubs_html,
         "preprints": pre_html,
+        "dtpreprints": build_dtpreprints(cites),
         "pubcount": str(npubs),
         "updated": f"{TODAY:%d %B %Y}",
         "reports": "<ol class='plain refs'>" + "".join(f"<li>{r}</li>" for r in PUBS["reports"]) + "</ol>",
