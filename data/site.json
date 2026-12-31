@@ -31,8 +31,8 @@
     { "file": "perspectives.html", "content": "perspectives.html", "label": "Perspectives",         "blurb": "Concepts & essays",          "title": "Perspectives" }
   ],
 
-  "_subpages_note": "Pages without a tab of their own; the parent's tab is highlighted.",
+  "_subpages_note": "Pages without a tab of their own; the parent's tab is highlighted. A 'standalone' page has no menu, footer or link to the CV: keep it that way.",
   "subpages": [
-    { "file": "preprints.html", "content": "preprints.html", "parent": "publications.html", "title": "Preprints" }
+    { "file": "preprints.html", "content": "preprints.html", "standalone": true, "title": "Dynamic Theory: preprints and Explainers", "description": "Dynamic Theory preprints by Douglas Steele, each with an Explainer that links its statements to the code behind them." }
   ]
 }

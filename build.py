@@ -6,7 +6,7 @@ Markers in the fragments are filled in at build time:
   <!-- @metrics -->       h-index / citation line (Scholar by hand, OpenAlex live)
   <!-- @links -->         profile links from data/site.json
   <!-- @publications -->  the filterable list of journal articles (Zotero); never preprints or abstracts
-  <!-- @preprints -->     preprints: data/publications.json 'preprints' plus any in Zotero
+  <!-- @preprints -->     Dynamic Theory preprints: data/publications.json 'preprints' only, never Zotero's
   <!-- @pubcount -->      number of articles in the list
   <!-- @updated -->       build date
 
@@ -157,32 +157,16 @@ def entry_bits(d, cites):
     return bits
 
 
-def build_preprints(zitems, cites):
-    """Grouped by year, newest year first: hand-kept preprints in file (reading) order, then Zotero's, newest first."""
-    def base(doi):  # ignore the version, so a new version isn't listed twice
-        return re.sub(r"\.?v\d+$", "", norm_doi(doi))
-    hand = [(p["date"], {**p, "publicationTitle": p["server"], "creators": [
-        {"firstName": "Douglas", "lastName": "Steele"}]}) for p in PUBS["preprints"]]
-    seen = {base(d["DOI"]) for _, d in hand}
-    published = {base(k): v for k, v in PUBS["preprints_published"].items()}
-    zot = [(date or str(y), d) for y, date, _, d in zitems if not (d.get("DOI") and base(d["DOI"]) in seen)]
-    rows, last = [], None
-    for date, d in sorted(hand + sorted(zot, key=lambda x: x[0], reverse=True), key=lambda x: x[0][:4], reverse=True):
-        if date[:4] != last:
-            rows.append(("</ol>" if last else "") + f'<h3 class="yr">{date[:4]}</h3>' + (f"<p>{intro}</p>" if (intro := PUBS.get("preprints_intro", {}).get(date[:4])) else "") + '<ol class="pubs">')
-            last = date[:4]
-        bits = entry_bits(d, cites)
-        pub = published.get(base(d["DOI"])) if d.get("DOI") else None
-        mark = "*" if pub else ""  # key at the top of the page
-        bits[1] = bits[1].replace("</span>", mark + "</span>")
-        if d.get("link"):  # DOI not registered yet: show it, but open the server's page
-            bits = [b.replace(f'https://doi.org/{esc(norm_doi(d["DOI"]))}', esc(d["link"])) for b in bits]
-        if not d.get("DOI") and re.match(r"https?://", d.get("url") or ""):  # no DOI: link the Zotero URL
-            bits.append(f'<a class="doi" href="{esc(d["url"])}">{esc(d["url"].split("/")[2])}</a>')
-        if pub:
-            bits.append(f'Now published in <i>{esc(pub["journal"])}</i>. <a class="doi" href="https://doi.org/{esc(pub["DOI"])}">doi:{esc(pub["DOI"])}</a>')
-        if d.get("explainer"):
-            bits.append(f'<br><a href="{esc(d["explainer"])}">Explainer</a>')
+def build_preprints(cites):
+    """The hand-kept Dynamic Theory preprints, in file (reading) order, each with its Explainer link."""
+    rows = ['<ol class="pubs">']
+    for p in PUBS["preprints"]:
+        bits = entry_bits({**p, "publicationTitle": p["server"], "creators": [
+            {"firstName": "Douglas", "lastName": "Steele"}]}, cites)
+        if p.get("link"):  # DOI not registered yet: show it, but open the server's page
+            bits = [b.replace(f'https://doi.org/{esc(norm_doi(p["DOI"]))}', esc(p["link"])) for b in bits]
+        if p.get("explainer"):
+            bits.append(f'<br><a href="{esc(p["explainer"])}">Explainer</a>')
         rows.append(f'<li>{" ".join(bits)}</li>')
     return "\n".join(rows + ["</ol>"])
 
@@ -200,8 +184,7 @@ def build_publications(zitems, cites):
         items.append((y, (it.get("meta") or {}).get("parsedDate", ""), it["key"], d))
     items.sort(key=lambda x: (x[0], x[1]), reverse=True)
     dois = {norm_doi(d.get("DOI")) for *_, d in items} | {norm_doi(p["DOI"]) for p in PUBS["preprints"]}
-    preprints = [x for x in items if kind_of(x[3]) == "preprint"]
-    items = [x for x in items if kind_of(x[3]) == "article"]  # conference abstracts are not listed anywhere
+    items = [x for x in items if kind_of(x[3]) == "article"]  # preprints and conference abstracts are left out
 
     labels = {t["id"]: t["label"] for t in PUBS["topics"]}
     labels["other"] = PUBS["other_label"]
@@ -227,7 +210,7 @@ def build_publications(zitems, cites):
     controls = (f'<div class="filters" role="group" aria-label="Filter by topic">{"".join(chips)}</div>'
                 '<div class="filters2"><input type="search" id="q" placeholder="Search titles, authors, journals" aria-label="Search publications">'
                 '<span id="n" aria-live="polite"></span></div>')
-    return controls + '<div id="publist">' + "\n".join(rows) + "</div>", len(items), dois, build_preprints(preprints, cites)
+    return controls + '<div id="publist">' + "\n".join(rows) + "</div>", len(items), dois, build_preprints(cites)
 
 
 # ---------------------------------------------------------------- page assembly
@@ -246,7 +229,35 @@ def links_html():
     return '<p class="links">' + " · ".join(f'<a href="{esc(l["url"])}">{esc(l["label"])}</a>' for l in SITE["links"]) + "</p>"
 
 
+def standalone(tab, body):
+    """A page for collaborators: nothing on it leads to the CV (no menu, profile links, photo or credentials)."""
+    url = SITE["base_url"] + tab["file"]
+    return f"""<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(tab["title"])}</title>
+<meta name="description" content="{esc(tab["description"])}">
+<link rel="canonical" href="{url}">
+<meta property="og:title" content="{esc(tab["title"])}"><meta property="og:type" content="website">
+<meta property="og:description" content="{esc(tab["description"])}"><meta property="og:url" content="{url}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main id="main">
+{body}
+</main>
+</body>
+</html>
+"""
+
+
 def page(tab, body):
+    if tab.get("standalone"):
+        return standalone(tab, body)
     nav = "".join(
         f'<a href="{t["file"] if t["file"] != "index.html" else "./"}"{" class=here aria-current=page" if t is tab else " class=here" if t["file"] == tab.get("parent") else ""}>'
         f'<b>{esc(t["label"])}</b><span>{esc(t["blurb"])}</span></a>' for t in SITE["tabs"])
